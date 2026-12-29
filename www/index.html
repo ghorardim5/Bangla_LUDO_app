@@ -109,13 +109,71 @@ main{padding:0 0 4px!important}
 #board{width:min(100vw,100dvh - 270px)!important;background:#5b3a22!important}
 aside{width:calc(100% - 8px)}
 @media(orientation:landscape){#board{width:min(100dvh,100vw - 260px)!important}aside{width:auto}}
+#play #pool button[data-v]{min-width:52px;font-size:1.3rem}
+#replay{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:env(safe-area-inset-top,8px) 8px env(safe-area-inset-bottom,8px)}
+#replay .card{background:#fff;color:#0d201c;border-radius:14px;padding:10px;width:min(100%,460px);max-height:96vh;display:flex;flex-direction:column;gap:8px}
+#replay .bar{display:flex;justify-content:space-between;align-items:center;gap:6px}
+#replay button{color:#0d201c;background:#fff;padding:4px 12px}
+#rboard svg{display:block;width:min(100%,46vh);margin:auto;background:#5b3a22}
+#rlist{margin:0;padding-left:44px;overflow:auto;flex:1;min-height:70px}
+#rlist li{cursor:pointer;padding:2px 4px}#rlist li.now{background:#f2b705}
+#replay #rlist{display:none}
+#rcap{text-align:center;font-weight:800;font-size:1.15rem;min-height:2.6em}
+#replay input[type=range]{width:100%;margin:0;padding:6px 0;border:0;background:transparent;accent-color:#178a57}
+#rdice{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px;min-height:42px}
+#rdice em{font-size:.8rem}
+.mini{display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);place-items:center;width:34px;height:34px;padding:3px;border-radius:7px;border:2px solid #17302b}
+.mini i{width:6px;height:6px;border-radius:50%}.mini i.on{background:#fff;box-shadow:0 0 0 1px #17302b}
+.mini.now{outline:3px solid #17302b;outline-offset:2px;transform:scale(1.15)}
+.mini.used{opacity:.35}.mini.off{opacity:.25;filter:grayscale(1)}
+#rkey{text-align:center;font-size:.8rem}
+/* organised layout: full-width board, die and status, then one bar of controls */
+html,body{overflow-x:hidden}
+main{gap:4px!important}
+#board{width:min(100vw,100dvh - 215px)!important;max-width:100vw}
+aside{min-width:0;padding:6px 8px!important}
+#mute{font-size:1.25rem;line-height:1;padding:6px 8px!important;top:6px;right:6px}
+#play:not([hidden]){display:flex;flex-direction:column;gap:3px}
+.top{display:flex;align-items:center;gap:6px}
+.info{flex:1;min-width:0}
+#tag{font-size:.8rem;padding-right:48px}
+#turn{padding-right:44px;line-height:1.2}
+#pool{min-height:34px!important}
+#msg{min-height:2.4em;margin:0;font-size:.95rem;line-height:1.2}
+#passed,#ranks,#link,#talkmsg{font-size:.8rem;line-height:1.2}
+#passed:empty,#ranks:empty,#link:empty,#talkmsg:empty{display:none}
+.dock{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:2px}
+.dock button{padding:5px 10px}
+#rulebar{display:flex;align-items:center;gap:5px;font-size:.9rem}
+.dock #psw{width:70px;height:32px;padding:0 10px;font-size:.85rem}
+.dock #psw::before{width:24px;height:24px}
+.dock #psw[aria-checked="true"]::before{left:42px}
+#talk{order:0!important}
+#play #new{margin:0}
+#play details,details{margin-top:2px;font-size:.85rem}
+@media(orientation:landscape){#board{width:min(100dvh,100vw - 270px)!important}.dock{flex-wrap:wrap}}
+/* fixed left-aligned die, sound and mic stacked on the right, exit and forfeit at the end */
+#play:not([hidden]){align-items:stretch!important;justify-items:stretch!important}
+.top{justify-content:flex-start;min-height:100px}
+.info{text-align:left;padding-right:48px}
+#tag,#turn{padding-right:0!important}
+#pool{justify-content:flex-start}
+#talk{position:absolute;right:6px;top:52px}
+#talk button{font-size:1.25rem;line-height:1;padding:6px 8px}
+.row2{display:flex;align-items:center;gap:18px;margin-top:2px}
+.row2 button{padding:5px 10px}
+#play[hidden]~#endbar{display:none}
+#endbar{display:flex;justify-content:space-between;margin-top:8px}
+#endbar button{padding:5px 14px}
+#forfeit{border-color:#b3261e;color:#b3261e}
+@media(orientation:portrait){#board{width:min(100vw,100dvh - 230px)!important}}
 </style>
 </head>
 <body>
 <main>
 <svg id="board" viewBox="1.136 1.136 12.728 12.728" aria-label="Ludo board"></svg>
 <aside>
-  <button id="mute">Sound: on</button>
+  <button id="mute" aria-label="Sound on">🔊</button>
   <h1>Ludo</h1>
   <div id="setup">
     <button id="rejoin" hidden></button>
@@ -144,24 +202,34 @@ aside{width:calc(100% - 8px)}
     <button id="go">Start game</button> <button id="leave">Leave room</button>
   </div>
   <div id="play" hidden>
-    <div id="tag"></div>
-    <div id="turn"></div>
-    <button id="die" aria-label="Roll the die"></button>
-    <div id="pool" aria-label="Your rolls"></div>
-    <div id="msg" aria-live="polite"></div>
-    <div id="passed" role="status"></div>
-    <div id="ranks" role="status"></div>
-    <div id="link" role="status"></div>
-    <button id="new">Exit game</button>
-    <div id="rulebar">Pair rules <button id="psw" role="switch" aria-checked="false" aria-label="Pair rules"></button></div>
-    <div id="talk" hidden><button id="mic">🎤 Talk</button> <span id="talkmsg" role="status"></span></div>
+    <div class="top">
+      <button id="die" aria-label="Roll the die"></button>
+      <div class="info"><div id="tag"></div><div id="turn"></div><div id="pool" aria-label="Your rolls"></div><div id="msg" aria-live="polite"></div></div>
+    </div>
+    <div id="passed" role="status"></div><div id="ranks" role="status"></div><div id="link" role="status"></div><span id="talkmsg" role="status"></span>
+    <div class="row2">
+      <div id="rulebar">Pairs <button id="psw" role="switch" aria-checked="false" aria-label="Pair rules"></button></div>
+      <button id="rbtn">⏮ Replay</button>
+    </div>
+    <div id="talk" hidden><button id="mic" aria-label="Record a voice message">🎤</button></div>
   </div>
   <details><summary>Rules</summary>Roll a 6 to leave your yard. After a 6, roll again before moving, then play each number on any token you like. A capture or reaching home earns a bonus roll, taken at once before you play your remaining numbers. Three 6s in a row cancel each other, and you keep rolling. Star squares are safe. With Pair rules on: two of your pieces on one square are a pair: they move together with even rolls only (2, 4, 6 move 1, 2, 3 squares) and can split only on a star (tap a piece, then choose one piece or the pair). No piece can jump over a pair (except on a star), though it can land on it and move off later. Only a pair can capture a pair, and a pair can’t capture a single piece. You need the exact number to finish. You must be able to play all your numbers, or none of them are played. Play continues after the first winner until only one player is left. Your odds of a 6 are higher while pieces wait in your yard.</details>
+  <div id="endbar"><button id="new">Exit</button><button id="forfeit">Forfeit</button></div>
 </aside>
 </main>
+<div id="replay" hidden role="dialog" aria-modal="true" aria-label="Game replay"><div class="card">
+  <div class="bar"><b>Replay</b><button id="rclose">Close</button></div>
+  <div id="rboard"></div>
+  <div id="rcap" aria-live="polite"></div>
+  <div id="rdice"></div>
+  <div id="rkey">Ringed: played in this step · faded: played earlier</div>
+  <input type="range" id="rbar" min="0" value="0" aria-label="Go to move">
+  <div class="bar"><button id="rfirst" aria-label="Start">⏮</button><button id="rprev" aria-label="Back">◀</button><button id="rplay">Play</button><button id="rnext" aria-label="Forward">▶</button><button id="rlast" aria-label="Latest">⏭</button></div>
+  <ol id="rlist"></ol>
+</div></div>
 <script src="shim.js"></script>
 <script>
-let pairs=false,ranks=[],dry=[0,0,0,0];
+let pairs=false,tr='',sent=null,quit=[false,false,false,false],hist=[],ranks=[],dry=[0,0,0,0];
 const NAMES=['Red','Green','Yellow','Blue'],COL=['#d7263d','#178a57','#f2b705','#1f5fbf'];
 const TRACK=[];
 const run=(x,y,dx,dy,n)=>{for(let i=0;i<n;i++)TRACK.push([x+dx*i,y+dy*i])};
@@ -190,7 +258,7 @@ function draw(){
   LANE.forEach((f,p)=>{for(let i=0;i<5;i++)cell(...f(i),COL[p])});
   ['6,6 6,9','6,6 9,6','9,6 9,9','6,9 9,9'].forEach((s,p)=>svg('polygon',{points:s+' 7.5,7.5',fill:COL[p],stroke:'#fbf8ee','stroke-width':.08}));
   for(let p=0;p<4;p++){els[p]=[];for(let t=0;t<4;t++){
-    const g=svg('g',{class:'tok'});
+    const g=svg('g',{class:'tok','data-tok':`${p}${t}`});
     svg('circle',{class:'ring',r:.46,fill:'#fff'},g);
     svg('circle',{r:.33,fill:COL[p],stroke:'#17302b','stroke-width':.05},g);
     svg('circle',{r:.13,cx:-.07,cy:-.07,fill:'#fff',opacity:.6},g);
@@ -241,7 +309,7 @@ function sfx(){
 function drawMedals(){
   for(let p=0;p<4;p++){
     const[sx,sy]=[[0,-4.85],[4.85,0],[0,4.85],[-4.85,0]][p],k=Math.SQRT1_2;
-    const g=svg('g',{transform:`translate(${7.5+k*(sx+sy)} ${7.5+k*(sy-sx)}) rotate(-45)`,'pointer-events':'none',display:'none'});
+    const g=svg('g',{'data-medal':p,transform:`translate(${7.5+k*(sx+sy)} ${7.5+k*(sy-sx)}) rotate(-45)`,'pointer-events':'none',display:'none'});
     svg('circle',{r:1.02,fill:'#fff',stroke:'#17302b','stroke-width':.06},g);
     const icon=svg('text',{y:.08,'text-anchor':'middle','font-size':.95},g);
     const place=svg('text',{y:.72,'text-anchor':'middle','font-size':.55,'font-weight':800,fill:'#17302b'},g);
@@ -264,6 +332,8 @@ function yardSpot(p,t){
 }
 function coord(p,t){const s=pos[p][t];if(s<0)return yardSpot(p,t);if(s<51)return TRACK[(p*13+s)%52];if(s<56)return LANE[p](s-51);return DONE[p].map(v=>v)}
 function render(){
+  {const p=mySeat();$('forfeit').disabled=over||p<0||seats[p]==='off'||(pos&&done(p))||(!room&&seats[p]!=='human')}
+  if(!$('replay').hidden)refreshReplay();
   showMedals();
   $('psw').setAttribute('aria-checked',pairs);$('psw').disabled=!!room&&room.host!==me;
   $('ranks').textContent=ranks.map((q,i)=>`${PLACE[i]}: ${label(q)}`).join(' · ');
@@ -301,13 +371,13 @@ function face(n){
   if(!die3.firstElementChild)die3.innerHTML='<span class="cube">'+[1,2,3,4,5,6].map(v=>`<span class="f f${v}">${[...Array(9)].map((_,i)=>`<i class="${DOTS[v].includes(i)?'on':''}"></i>`).join('')}</span>`).join('')+'</span>';
   if(rolls!==shown){shown=rolls;spins++;die3.classList.remove('hop');void die3.offsetWidth;die3.classList.add('hop')}
   const[x,y]=SHOW[n];
-  die3.firstElementChild.style.transform=`rotateX(-18deg) rotateY(-22deg) rotateX(${x+360*spins}deg) rotateY(${y+720*spins}deg)`;
+  die3.firstElementChild.style.transform=`rotateX(-10deg) rotateY(-12deg) rotateX(${x+360*spins}deg) rotateY(${y+720*spins}deg)`;
 }
 const say=m=>{$('msg').textContent=m;push()};
 function later(f,ms){const g=gen;setTimeout(()=>{if(g===gen)f()},ms)}
 
 function begin(){
-  die=0;moves=[];pool=[];phase='roll';sixes=0;ask=null;flight=null;
+  die=0;moves=[];pool=[];phase='roll';sixes=0;tr='';sent=null;ask=null;flight=null;
   tn++;
   render();
   if(seats[turn]==='cpu'){say('Computer is rolling…');if(mine())later(roll,700)}
@@ -317,7 +387,7 @@ function begin(){
 function next(){do turn=(turn+1)%4;while(seats[turn]==='off'||done(turn));bonus=0;begin()}
 function finishTurn(){if(bonus>0){bonus--;begin()}else next()}
 function bonusRoll(){ // taken at once; unused numbers are kept
-  phase='roll';die=0;moves=[];sixes=0;render();say('Bonus roll! Roll the die.');
+  phase='roll';die=0;moves=[];sixes=0;tr+='+';render();say('Bonus roll! Roll the die.');
   if(seats[turn]==='cpu')later(roll,800);
 }
 /* Pairs: two pieces of one colour on a track square move together, half the roll (even rolls only).
@@ -365,7 +435,7 @@ const playable=(t,v)=>variants(t,v).filter(m=>keepsAll(m,v,pool));
 function usable(v){return [0,1,2,3].filter(t=>playable(t,v).length)}
 const canSplit=()=>usable(die).some(t=>playable(t,die).length>1);
 // two or more pieces on a star with an even number: the player always decides, never the game
-const starChoice=t=>{const n=pos[turn][t];return pairs&&die%2===0&&n>=0&&n<=50&&SAFE.includes(square(turn,n))&&pos[turn].filter(x=>x===n).length>1&&playable(t,die).length>0};
+const starChoice=t=>{const n=pos[turn][t];return pairs&&die>0&&die%2===0&&n>=0&&n<=50&&SAFE.includes(square(turn,n))&&pos[turn].filter(x=>x===n).length>1&&playable(t,die).length>0};
 // skipping is offered only when moving this pair is the one move left
 function canSkip(t){
   const opts=playable(t,die);
@@ -389,34 +459,132 @@ function sixChance(){
 // the switch can be flipped mid-game, so work out the current player's moves again
 function setPairs(on){
   if(pairs===on)return;pairs=on;ask=null;
-  if(mine()&&!busy&&!over&&phase==='move'){gen++;die=0;choose()}else render();
+  if(mine()&&!busy&&!over&&phase==='move'){gen++;die=0;choose()}
+  else{const was=remote;if(room)remote=true;render();remote=was}
 }
 // online, the host's choice lives in its own record so it never overwrites anyone's move
 function followRule(){
+  [0,1,2,3].forEach(p=>room.unsub.push(db.doc('rooms/'+room.code+'/players/quit'+p).onSnapshot(snap=>{
+    if(room&&snap.exists&&snap.data().quit)forfeit(p);
+  })));
   room.unsub.push(db.doc('rooms/'+room.code+'/players/pairrule').onSnapshot(snap=>{
     if(!room||!snap.exists)return;room.ruled=true;setPairs(!!snap.data().on);
   }));
 }
+/* replay: each entry is one move or pass, so any position can be rebuilt from the start */
+const record=e=>{
+  if(hist.join().length>11000)return; // keeps a shared game within the server's size limit
+  if(sent!==tr){e+='@'+(sent===null?'!':'')+tr;sent=tr}
+  hist.push(e);
+};
+// the dice of the turn as they stood at step n: which were used before, and which one this step played
+function turnDice(n){
+  let i=n-1;while(i>0&&!hist[i].includes('@!'))i--;
+  const steps=hist.slice(i,n),info=[...steps].reverse().find(e=>e.includes('@'));
+  if(!info||!steps[0].includes('@!'))return[];
+  const dice=[];let bonus=false;
+  for(const c of info.split('@')[1].replace('!','')){
+    if(c==='+')bonus=true;
+    else if(c==='c')dice.filter(d=>d.v===6&&!d.state).slice(-3).forEach(d=>d.state='off');
+    else{dice.push({v:+c,bonus,state:''});bonus=false}
+  }
+  steps.forEach((e,k)=>{if(e[1]==='~')return;const d=dice.find(d=>d.v===+e[1]&&!d.state);if(d)d.state=i+k===n-1?'now':'used'});
+  return dice;
+}
+function showDice(){
+  const list=at?turnDice(at):[],colour=at?COL[read(hist[at-1]).p]:'';
+  $('rdice').innerHTML=list.map(d=>`${d.bonus?'<em>bonus</em>':''}<span class="mini ${d.state}" style="background:${colour}" role="img" aria-label="${d.v}${d.state==='now'?', played now':d.state==='used'?', already played':d.state==='off'?', cancelled':''}">${[...Array(9)].map((_,i)=>`<i class="${DOTS[d.v].includes(i)?'on':''}"></i>`).join('')}</span>`).join('');
+  $('rkey').hidden=!list.length;
+}
+let at=0,timer=0;
+function read(e){
+  e=e.split('@')[0];
+  const p=+e[0];if(e[1]==='~')return{p,text:`${label(p)} passed${e.length>2?` with ${e.slice(2).split('').join(', ')}`:''}`};
+  const[,die0,ids,to,eaten='']=e.match(/^\d(\d)(\d+)\.(\d+)(?:x(\d+))?$/),hit=eaten.match(/../g)||[];
+  return{p,ids:[...ids].map(Number),to:+to,hit,text:`${label(p)} played ${die0}${ids.length>1?' (pair)':''}${+to===56?' · reached home':''}${hit.length?` · captured ${label(+hit[0][0])}`:''}`};
+}
+function positions(n){
+  const b=[0,1,2,3].map(()=>[-1,-1,-1,-1]);
+  hist.slice(0,n).map(read).forEach(m=>{if(!m.ids)return;m.ids.forEach(t=>b[m.p][t]=m.to);m.hit.forEach(h=>b[+h[0]][+h[1]]=-1)});
+  return b;
+}
+function seek(n,playing){
+  if(!playing)stopPlay();
+  at=Math.max(0,Math.min(n,hist.length));
+  $('rbar').max=hist.length;$('rbar').value=at;
+  const live=pos,groups={};pos=positions(at);
+  for(let p=0;p<4;p++)for(let t=0;t<4;t++){const k=coord(p,t).join();(groups[k]=groups[k]||[]).push([p,t])}
+  for(const k in groups){const g=groups[k],[x,y]=k.split(',').map(Number);
+    g.forEach(([p,t],i)=>{const el=$('rboard').querySelector(`[data-tok="${p}${t}"]`),n2=g.length>1&&pos[p][t]>=0,off=n2?[(i%2-.5)*.4,(Math.floor(i/2)%2-.5)*.4]:[0,0];
+      el.setAttribute('transform',`translate(${x+.5+off[0]} ${y+.5+off[1]}) rotate(-45) scale(${n2?.75:1})`)});
+  }
+  pos=live;
+  $('rcap').textContent=at?`${at} of ${hist.length}: ${read(hist[at-1]).text}`:`Start · ${hist.length} moves`;
+  showDice();
+  [...$('rlist').children].forEach((li,i)=>li.classList.toggle('now',i===at-1));
+  $('rlist').children[at-1]?.scrollIntoView?.({block:'nearest'});
+}
+function refreshReplay(){
+  if($('rlist').children.length===hist.length)return;
+  const following=at===$('rlist').children.length;
+  $('rlist').replaceChildren(...hist.map((e,i)=>{const li=document.createElement('li');li.dataset.i=i+1;li.textContent=read(e).text;return li}));
+  $('rbar').max=hist.length;$('rbar').value=at;
+  if(following&&!timer)seek(hist.length);
+}
+function openReplay(){
+  const copy=board.cloneNode(true);copy.removeAttribute('id');
+  copy.querySelectorAll('[data-medal]').forEach(n=>n.remove());
+  copy.querySelectorAll('.tok').forEach(n=>{n.classList.remove('can');n.removeAttribute('tabindex')});
+  $('rboard').replaceChildren(copy);$('rlist').replaceChildren();at=0;
+  $('replay').hidden=false;refreshReplay();seek(hist.length);
+}
+function stopPlay(){clearInterval(timer);timer=0;$('rplay').textContent='Play'}
+function closeReplay(){stopPlay();$('replay').hidden=true}
+// a forfeited seat is emptied, so nobody waits for it and its pieces can't block or be captured
+const lead=()=>!room||(!room.stale&&driver()===me);
+function forfeit(p){
+  if(quit[p]||seats[p]==='off'||done(p)||over)return;
+  quit[p]=true;seats[p]='off';
+  const left=[0,1,2,3].filter(q=>seats[q]!=='off'&&!done(q)),mineNow=lead(),was=remote;
+  passed=`${label(p)} forfeited.`;
+  if(turn===p||left.length<=1){gen++;pool=[];moves=[];ask=null;flight=null;busy=false}
+  if(!mineNow)remote=true; // only one device writes the change to the room
+  if(left.length<=1){ranks.push(...left);over=true;render();say('Game over. Leave or start a new game to play again.')}
+  else if(turn===p){if(mineNow)next();else render()}
+  else render();
+  remote=was;
+}
+let armed=0;
+const mySeat=()=>room?room.owners.indexOf(me):turn;
+$('forfeit').onclick=()=>{
+  const p=mySeat();if(p<0||over||done(p)||quit[p]||(!room&&seats[p]!=='human'))return;
+  if(!armed){$('forfeit').textContent='Tap again to forfeit';armed=setTimeout(()=>{armed=0;$('forfeit').textContent='Forfeit'},3000);return}
+  clearTimeout(armed);armed=0;$('forfeit').textContent='Forfeit';
+  if(!room){forfeit(p);return}
+  if(room.stale)return;
+  db.doc('rooms/'+room.code+'/players/quit'+p).set({id:'quit'+p,quit:true}).catch(fail);
+};
 function roll(){
   if(phase!=='roll'||busy||over||!mine())return;
   const v=Math.random()<sixChance()?6:1+Math.floor(Math.random()*5);
+  tr+=v;
   if(v===6)dry[turn]=0;else if(stuck())dry[turn]++;
   rolls++;face(v);const d=$('die');
   sixes=v===6?sixes+1:0;
-  if(sixes===3){pool.splice(-2);sixes=0;render();say('Three 6s cancel out. Roll again.');if(seats[turn]==='cpu')later(roll,800);return}
+  if(sixes===3){pool.splice(-2);sixes=0;tr+='c';render();say('Three 6s cancel out. Roll again.');if(seats[turn]==='cpu')later(roll,800);return}
   pool.push(v);
   if(v===6){render();say('You got a 6. Roll again.');if(seats[turn]==='cpu'){say('Computer got a 6 and rolls again.');later(roll,800)}return}
   phase='move';die=0;choose();
 }
 function choose(){
   const open=[...new Set(pool)].filter(v=>usable(v).length);
-  if(!open.length){moves=[];busy=true;passed=`Last pass: ${label(turn)} couldn’t play all of ${pool.join(', ')}.`;render();say(`Can’t play all of ${pool.join(', ')}.`);later(()=>{busy=false;finishTurn()},2000);return}
-  if(!open.includes(die))die=open[0];
+  if(!open.length){moves=[];busy=true;record(`${turn}~${pool.join('')}`);passed=`Last pass: ${label(turn)} couldn’t play all of ${pool.join(', ')}.`;render();say(`Can’t play all of ${pool.join(', ')}.`);later(()=>{busy=false;finishTurn()},2000);return}
+  die=open[0]; // the oldest roll that can be played is preselected
   moves=usable(die);render();
   if(seats[turn]==='cpu'){const t=best();render();say(`Computer plays ${die}.`);later(()=>pick(turn,t,true),700)}
-  else if(open.length===1&&moves.length&&moves.every(u=>starChoice(u)&&pos[turn][u]===pos[turn][moves[0]])){ask=moves[0];render();say('Move your pieces on the star, or choose another option.')}
-  else if(open.length===1&&!canSplit()&&!moves.some(starChoice)&&moves.every(t=>pos[turn][t]===pos[turn][moves[0]])){const t=moves[0];later(()=>pick(turn,t),350)}
-  else say(open.length>1?'Choose a number, then tap a highlighted token.':'Tap a highlighted token.');
+  else if(pool.length===1&&moves.length&&moves.every(u=>starChoice(u)&&pos[turn][u]===pos[turn][moves[0]])){ask=moves[0];render();say('Move your pieces on the star, or choose another option.')}
+  else if(pool.length===1&&!canSplit()&&!moves.some(starChoice)&&moves.every(t=>pos[turn][t]===pos[turn][moves[0]])){const t=moves[0];later(()=>pick(turn,t),350)}
+  else say(pool.length>1?`Playing ${die}. Tap a piece, or tap another number first.`:`Tap a highlighted piece to move ${die}.`);
 }
 function rivals(p,sq){const out=[];for(let q=0;q<4;q++)if(q!==p&&seats[q]!=='off')pos[q].forEach((s,t)=>{if(s>=0&&s<51&&(q*13+s)%52===sq)out.push([q,t])});return out}
 function danger(p,s){
@@ -440,6 +608,7 @@ function best(){
 }
 function pick(p,t,cpu,choice){
   if(busy||over||!mine()||p!==turn||!moves.includes(t)||(seats[p]==='cpu'&&!cpu))return;
+  if(!die){say('First tap the number you want to play.');return}
   const opts=playable(t,die);
   if(!cpu&&(opts.length>1||starChoice(t))){ // never assume: the player chooses one piece or the pair
     if(!choice){ask=t;render();say('Move one piece or the pair?');return}
@@ -449,8 +618,8 @@ function pick(p,t,cpu,choice){
   if(!m)return;
   if(document.activeElement&&board.contains(document.activeElement))document.activeElement.blur?.();
   busy=true;solo=false;ask=null;let left=pos[p][t]<0?1:m.to-pos[p][t];
-  pool.splice(pool.indexOf(die),1);moves=[];
-  flight={p,ids:m.ids,to:m.to};
+  pool.splice(pool.indexOf(die),1);moves=[];say(`${label(p)} plays ${die}.`);
+  flight={p,ids:m.ids,to:m.to,d:die};
   render();
   (function step(){
     m.ids.forEach(u=>pos[p][u]++);render();
@@ -459,10 +628,11 @@ function pick(p,t,cpu,choice){
   })();
 }
 function land(p,ids){
-  flight=null;
+  const rolled=flight?flight.d:0,eaten=[];flight=null;
   const s=pos[p][ids[0]];let extra=false,note='';
-  if(s<=50){const sq=square(p,s);if(!SAFE.includes(sq)){const hit=hits(p,sq,ids.length>1);hit.forEach(([q,u])=>pos[q][u]=-1);if(hit.length){extra=true;note=`${label(p)} captured ${label(hit[0][0])}!`}}}
+  if(s<=50){const sq=square(p,s);if(!SAFE.includes(sq)){const hit=hits(p,sq,ids.length>1);hit.forEach(([q,u])=>{pos[q][u]=-1;eaten.push(`${q}${u}`)});if(hit.length){extra=true;note=`${label(p)} captured ${label(hit[0][0])}!`}}}
   if(s===56){extra=true;note=`${label(p)} got a token home.`}
+  record(`${p}${rolled}${ids.join('')}.${s}${eaten.length?'x'+eaten.join(''):''}`);
   if(done(p)){finish(p);return}
   render();if(note)say(note);
   later(()=>{busy=false;if(extra)bonusRoll();else if(pool.length)choose();else finishTurn()},note?1100:300);
@@ -473,14 +643,14 @@ seats.forEach((v,i)=>$('s'+i).value=v);
 $('start').onclick=()=>{
   const chosen=[0,1,2,3].map(i=>$('s'+i).value);
   if(chosen.filter(v=>v!=='off').length<2){$('err').textContent='Fill at least two corners.';return}
-  seats=chosen;pairs=$('opairs').checked;gen++;pos=[0,1,2,3].map(()=>[-1,-1,-1,-1]);over=false;busy=false;bonus=0;passed='';ranks=[];dry=[0,0,0,0];
+  seats=chosen;pairs=$('opairs').checked;gen++;pos=[0,1,2,3].map(()=>[-1,-1,-1,-1]);over=false;busy=false;bonus=0;passed='';ranks=[];hist=[];quit=[false,false,false,false];dry=[0,0,0,0];
   turn=seats.findIndex(v=>v!=='off');$('err').textContent='';room=null;$('tag').textContent='';
   $('setup').hidden=true;$('play').hidden=false;begin();
 };
 $('new').onclick=()=>leave();
-$('pool').onclick=e=>{const b=e.target.closest('button');if(!b||busy||over||phase!=='move'||!human())return;if(b.dataset.move==='skip'){if(!canSkip(ask))return;passed=`Last pass: ${label(turn)} chose to skip ${pool.join(', ')}.`;pool=[];ask=null;moves=[];finishTurn();return}
-  if(b.dataset.move){pick(turn,ask,false,b.dataset.move);return}die=+b.dataset.v;ask=null;moves=usable(die);render()};
-const muteLabel=()=>$('mute').textContent=muted?'Sound: off':'Sound: on';
+$('pool').onclick=e=>{const b=e.target.closest('button');if(!b||busy||over||phase!=='move'||!human())return;if(b.dataset.move==='skip'){if(!canSkip(ask))return;record(`${turn}~${pool.join('')}`);passed=`Last pass: ${label(turn)} chose to skip ${pool.join(', ')}.`;pool=[];ask=null;moves=[];finishTurn();return}
+  if(b.dataset.move){pick(turn,ask,false,b.dataset.move);return}die=+b.dataset.v;ask=null;moves=usable(die);render();say(pool.length>1?`Playing ${die}. Tap a piece, or tap another number first.`:`Tap a highlighted piece to move ${die}.`)};
+const muteLabel=()=>{$('mute').textContent=muted?'🔇':'🔊';$('mute').setAttribute('aria-label',muted?'Sound off':'Sound on')};
 $('mute').onclick=()=>{muted=!muted;muteLabel();try{localStorage.setItem('ludo-muted',muted?'1':'0')}catch(e){}};
 muteLabel();
 $('psw').onclick=()=>{
@@ -488,6 +658,15 @@ $('psw').onclick=()=>{
   if(room.host!==me||room.stale)return;
   db.doc('rooms/'+room.code+'/players/pairrule').set({id:'pairrule',on:!pairs}).catch(fail);
 };
+$('rbtn').onclick=openReplay;$('rclose').onclick=closeReplay;
+$('rfirst').onclick=()=>seek(0);$('rprev').onclick=()=>seek(at-1);$('rnext').onclick=()=>seek(at+1);$('rlast').onclick=()=>seek(hist.length);
+$('rplay').onclick=()=>{
+  if(timer){stopPlay();return}
+  if(at>=hist.length)seek(0);
+  $('rplay').textContent='Pause';timer=setInterval(()=>{seek(at+1,true);if(at>=hist.length)stopPlay()},800);
+};
+$('rbar').oninput=()=>seek(+$('rbar').value);
+$('rlist').onclick=e=>{const li=e.target.closest('li');if(li)seek(+li.dataset.i)};
 $('die').onclick=()=>{if(human())roll()};
 pos=[0,1,2,3].map(()=>[-1,-1,-1,-1]);turn=0;draw();drawMedals();face(6);render();
 
@@ -497,11 +676,11 @@ const note=m=>$('net').textContent=m;
 const fail=()=>note('Couldn’t save to the room. Check your connection and try again.');
 function leave(){
   window.presence?.('');online=null;flight=null;clearTimeout(skipTimer);skipKey='';
-  gen++;if(room)room.unsub.forEach(f=>f());room=null;dirty=false;over=true;ranks=[];render();
-  $('new').textContent='Exit game';$('tag').textContent='';$('link').textContent='';show('setup');rejoinOffer();
+  gen++;if(room)room.unsub.forEach(f=>f());room=null;dirty=false;over=true;ranks=[];hist=[];closeReplay();render();
+  $('new').textContent='Exit';$('tag').textContent='';$('link').textContent='';show('setup');rejoinOffer();
 }
 function pack(){return{pairs,host:room.host,owners:room.owners,names:room.names,seats,started:room.started,by:me,
-  s:JSON.stringify({pos,turn,pool,phase,sixes,bonus,die,moves,busy,over,last,rolls,tn,passed,ranks,dry,flight,msg:$('msg').textContent})}}
+  s:JSON.stringify({pos,turn,pool,phase,sixes,bonus,die,moves,busy,over,last,rolls,tn,passed,ranks,dry,hist,tr,sent,quit,flight,msg:$('msg').textContent})}}
 function push(){if(room&&room.started&&!room.stale&&!remote){dirty=true;flush()}}
 async function flush(){
   if(writing)return;writing=true;
@@ -528,10 +707,12 @@ function onRoom(snap){
   if(!d.started){lobby();return}
   if(!room.owners.includes(me)){leave();note('That game has already started.');return}
   const g=JSON.parse(d.s);
+  const gone=[...quit];
   remote=true;gen++;dirty=false;room.started=true;room.stale=false;if(first){window.presence?.('rooms/'+room.code);if(!room.following){room.following=true;followRule()}}
-  ({pos,turn,pool,phase,sixes,bonus,die,moves,busy,over,last,rolls,tn,passed,ranks,dry,flight}=g);
-  show('play');$('new').textContent='Leave room';
+  ({pos,turn,pool,phase,sixes,bonus,die,moves,busy,over,last,rolls,tn,passed,ranks,dry,hist,tr,sent,quit,flight}=g);
+  show('play');$('new').textContent='Leave';
   $('tag').textContent='Room '+room.code;
+  quit=[0,1,2,3].map(i=>gone[i]||!!(g.quit&&g.quit[i]));quit.forEach((q,i)=>{if(q)seats[i]='off'});
   face(last);$('msg').textContent=g.msg;
   if(mine())busy=false;
   render();remote=false;
@@ -544,6 +725,7 @@ function onRoom(snap){
 // carry on from a saved state, finishing a move that was cut off halfway
 function resume(){
   busy=false;
+  if(seats[turn]==='off'){flight=null;next();return}
   if(flight){const{p,ids,to}=flight;ids.forEach(u=>pos[p][u]=to);busy=true;land(p,ids)}
   else if(done(turn))next();
   else if(phase==='move')choose();
@@ -559,10 +741,11 @@ function watch(){
   skipTimer=setTimeout(()=>{
     skipKey='';if(!absent()||tn+':'+turn!==key)return;
     gen++;
-    if(flight){const{p,ids,to}=flight;ids.forEach(u=>pos[p][u]=to);flight=null;
-      if(to<=50&&!SAFE.includes(square(p,to)))hits(p,square(p,to),ids.length>1).forEach(([q,u])=>pos[q][u]=-1)}
+    if(flight){const{p,ids,to,d}=flight,eaten=[];ids.forEach(u=>pos[p][u]=to);flight=null;
+      if(to<=50&&!SAFE.includes(square(p,to)))hits(p,square(p,to),ids.length>1).forEach(([q,u])=>{pos[q][u]=-1;eaten.push(`${q}${u}`)});
+      record(`${p}${d}${ids.join('')}.${to}${eaten.length?'x'+eaten.join(''):''}`)}
     if(done(turn)){finish(turn);return}
-    passed=`Last pass: ${label(turn)} is offline.`;busy=false;next();watch();
+    record(`${turn}~`);passed=`Last pass: ${label(turn)} is offline.`;busy=false;next();watch();
   },8000);
 }
 function status(){
@@ -591,6 +774,7 @@ function rejoinOffer(){
   };
 }
 function enter(code,host){
+  quit=[false,false,false,false];
   room={code,host,owners:[null,null,null,null],names:['','','',''],started:false,unsub:[],ref:db.doc('rooms/'+code)};
   note('');
 }
@@ -624,12 +808,12 @@ $('go').onclick=()=>{
   const fill=$('fill').checked;
   if(!fill&&room.owners.filter(Boolean).length<2){$('lobbymsg').textContent='Wait for another player, or let the computer play.';return}
   seats=room.owners.map(o=>o?'human':fill?'cpu':'off');
-  room.started=true;gen++;pos=[0,1,2,3].map(()=>[-1,-1,-1,-1]);over=false;busy=false;bonus=0;passed='';ranks=[];dry=[0,0,0,0];flight=null;
+  room.started=true;gen++;pos=[0,1,2,3].map(()=>[-1,-1,-1,-1]);over=false;busy=false;bonus=0;passed='';ranks=[];hist=[];quit=[false,false,false,false];dry=[0,0,0,0];flight=null;
   turn=seats.findIndex(v=>v!=='off');
   window.presence?.('rooms/'+room.code);
   room.unsub.push(room.ref.onSnapshot(onRoom));
   room.following=true;followRule();
-  show('play');$('new').textContent='Leave room';$('tag').textContent='Room '+room.code;begin();
+  show('play');$('new').textContent='Leave';$('tag').textContent='Room '+room.code;begin();
 };
 $('joinbtn').onclick=async()=>{
   const code=$('join').value.trim().toUpperCase();
@@ -657,7 +841,7 @@ $('leave').onclick=()=>{
 /* push-to-talk voice clips, online rooms only */
 let recorder=null;
 const talk=t=>$('talkmsg').textContent=t;
-function micLabel(on){$('mic').textContent=on?'⏹ Send':'🎤 Talk'}
+function micLabel(on){$('mic').textContent=on?'⏹':'🎤';$('mic').setAttribute('aria-label',on?'Send voice message':'Record a voice message')}
 $('mic').onclick=async()=>{
   if(recorder){if(recorder.state==='recording')recorder.stop();return}
   if(!navigator.mediaDevices||!window.MediaRecorder){talk('This browser can’t record audio.');return}
